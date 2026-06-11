@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>昇元窯業股份有限公司 | Sheng Yuan Ceramics</title>
+<meta name="description" content="昇元窯業 — 同步歐洲頂尖製磚技術，MIT驕傲。旗下擁有昇鈨、皮爾卡登、新元石、金元石四大磁磚品牌。磁磚最大尺寸 80×180 cm。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Sans+TC:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root{
+  --black:#070707;
+  --dark:#0f0f0f;
+  --dark2:#161616;
+  --gold:#c8a96e;
+  --gold-l:#e2c898;
+  --gold-d:rgba(200,169,110,.14);
+  --white:#f2f0eb;
+  --muted:rgba(242,240,235,.55);
+  --border:rgba(200,169,110,.18);
+  --border2:rgba(242,240,235,.07);
+  --vh:1vh; /* updated by JS */
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:'Space Grotesk','Noto Sans TC',sans-serif;overflow-x:hidden;}
+body.desktop{cursor:none;}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:var(--gold);}
+
+/* ── CURSOR (desktop only) ── */
+#cur,#cur-ring{position:fixed;pointer-events:none;z-index:99999;border-radius:50%;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;}
+#cur{width:6px;height:6px;background:var(--gold);}
+#cur-ring{width:30px;height:30px;border:1px solid rgba(200,169,110,.5);}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--black);z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;transition:opacity .9s,visibility .9s;}
+#loader.out{opacity:0;visibility:hidden;pointer-events:none;}
+.ld-logo{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,6vw,52px);font-weight:300;letter-spacing:6px;}
+.ld-logo span{color:var(--gold);}
+.ld-bar{width:200px;height:1px;background:var(--dark2);overflow:hidden;}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));width:0%;transition:width .08s linear;}
+.ld-pct{font-size:10px;letter-spacing:5px;color:var(--gold);}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:28px 48px;display:flex;align-items:center;justify-content:space-between;transition:padding .5s,background .5s,border-bottom .5s;}
+nav.stuck{background:rgba(7,7,7,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:16px 48px;border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:3px;}
+.nav-logo span{color:var(--gold);}
+.nav-logo small{display:block;font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:4px;font-weight:300;color:var(--muted);margin-top:3px;}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);transition:color .3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.nav-btn{padding:10px 24px;border:1px solid var(--border);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);transition:all .3s;display:none;}
+.nav-btn:hover{background:var(--gold);color:var(--black);}
+.hamburger{flex-direction:column;gap:5px;cursor:pointer;display:flex;padding:8px;}
+.hamburger span{width:22px;height:1px;background:var(--white);transition:.3s;display:block;}
+
+/* ── MOBILE NAV ── */
+#mobile-nav{position:fixed;inset:0;background:var(--black);z-index:999;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:32px;transform:translateX(100%);transition:transform .5s cubic-bezier(.23,1,.32,1);}
+#mobile-nav.open{transform:translateX(0);}
+#mobile-nav a{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,7vw,48px);font-weight:300;letter-spacing:2px;transition:color .3s;}
+#mobile-nav a:hover{color:var(--gold);}
+.close-btn{position:absolute;top:28px;right:28px;font-size:24px;cursor:pointer;color:var(--muted);background:none;border:none;}
+
+/* ══════════════════════════════
+   HERO — Layered background system
+   Layer 1: CSS animated fallback (always visible)
+   Layer 2: Video (shows only if loads successfully)
+   Layer 3: Gradient overlays
+   Layer 4: Text content
+══════════════════════════════ */
+#hero{
+  position:relative;
+  width:100%;
+  height:calc(var(--vh,1vh)*100);
+  min-height:500px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Layer 1a — solid base */
+.hf-base{position:absolute;inset:0;background:#070707;z-index:0;}
+
+/* Layer 1b — animated gradient orbs */
+.hf-gradient{
+  position:absolute;inset:-30%;z-index:1;
+  background:
+    radial-gradient(ellipse 65% 55% at 18% 28%, rgba(180,140,70,.11) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 65% at 82% 72%, rgba(120,90,40,.09) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 52% 8%, rgba(200,169,110,.06) 0%, transparent 50%);
+  animation:hfMove 22s ease-in-out infinite alternate;
+  will-change:transform;
+}
+@keyframes hfMove{
+  0%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(2%,4%) scale(1.04);}
+  66%{transform:translate(-3%,2%) scale(.97);}
+  100%{transform:translate(1%,-3%) scale(1.03);}
+}
+
+/* Layer 1c — floating glow orbs */
+.hf-orb{position:absolute;border-radius:50%;pointer-events:none;will-change:transform;filter:blur(50px);}
+.hf-orb1{width:clamp(300px,50vw,600px);height:clamp(300px,50vw,600px);background:radial-gradient(circle,rgba(200,169,110,.07) 0%,transparent 70%);top:-15%;left:-10%;z-index:1;animation:orb1 28s ease-in-out infinite alternate;}
+.hf-orb2{width:clamp(240px,40vw,500px);height:clamp(240px,40vw,500px);background:radial-gradient(circle,rgba(160,110,50,.06) 0%,transparent 70%);bottom:-15%;right:-10%;z-index:1;animation:orb2 34s ease-in-out infinite alternate;}
+@keyframes orb1{0%{transform:translate(0,0);}50%{transform:translate(38%,28%);}100%{transform:translate(18%,55%);}}
+@keyframes orb2{0%{transform:translate(0,0);}50%{transform:translate(-28%,-38%);}100%{transform:translate(-48%,-18%);}}
+
+/* Layer 1d — diagonal light rays */
+.hf-rays{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;}
+.hf-ray{position:absolute;top:-10%;width:1px;height:130%;background:linear-gradient(to bottom,transparent 0%,rgba(200,169,110,.07) 30%,rgba(200,169,110,.13) 50%,rgba(200,169,110,.05) 70%,transparent 100%);}
+.hf-ray:nth-child(1){left:18%;transform:rotate(-9deg);animation:rayF 9s ease-in-out infinite;}
+.hf-ray:nth-child(2){left:42%;transform:rotate(5deg);animation:rayF 12s ease-in-out infinite 3s;}
+.hf-ray:nth-child(3){left:67%;transform:rotate(-6deg);animation:rayF 10s ease-in-out infinite 1.5s;}
+.hf-ray:nth-child(4){left:85%;transform:rotate(9deg);animation:rayF 14s ease-in-out infinite 4.5s;}
+@keyframes rayF{0%,100%{opacity:.2;}45%{opacity:.9;}80%{opacity:.4;}}
+
+/* Layer 2 — Video */
+#hero-video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  z-index:3;
+  opacity:0;visibility:hidden; /* shown by JS only if it loads */
+  transition:opacity 1.2s ease;
+  will-change:opacity;
+}
+
+/* Layer 3 — Canvas (particles) */
+#pcanvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;}
+
+/* Layer 4 — Overlays */
+.hero-vignette{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at center,transparent 35%,rgba(7,7,7,.65) 100%);pointer-events:none;}
+.hero-grad{position:absolute;inset:0;z-index:5;background:linear-gradient(to bottom,rgba(7,7,7,.08) 0%,rgba(7,7,7,.3) 55%,rgba(7,7,7,.95) 100%);pointer-events:none;}
+
+/* Layer 5 — Content */
+.hero-content{position:relative;z-index:6;text-align:center;padding:0 24px;max-width:1000px;}
+.hero-tag{font-size:10px;letter-spacing:7px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;opacity:0;animation:au .9s .7s forwards;}
+.hero-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(56px,12vw,170px);font-weight:300;line-height:.88;letter-spacing:-2px;margin-bottom:10px;opacity:0;animation:au 1s 1s forwards;}
+.hero-h1 em{font-style:italic;color:var(--gold);}
+.hero-h1 .sub{display:block;font-size:clamp(16px,3.5vw,44px);letter-spacing:12px;font-style:normal;color:var(--muted);font-weight:300;margin-top:14px;}
+.hero-desc{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:48px;opacity:0;animation:au .9s 1.3s forwards;}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;opacity:0;animation:au .9s 1.6s forwards;}
+.btn-g{padding:15px 40px;background:var(--gold);color:var(--black);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;transition:background .3s,transform .3s;display:inline-block;}
+.btn-g:hover{background:var(--gold-l);}
+.btn-o{padding:15px 40px;border:1px solid var(--border);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);transition:all .3s;display:inline-block;}
+.btn-o:hover{border-color:var(--gold);background:rgba(200,169,110,.08);}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fi 1s 2.4s forwards;}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:sl 2.4s ease-in-out infinite;}
+.scroll-txt{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--dark2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px 0;overflow:hidden;white-space:nowrap;}
+.marquee-inner{display:inline-flex;animation:mq 30s linear infinite;will-change:transform;}
+.marquee-inner span{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);padding:0 36px;}
+.marquee-inner span b{color:var(--gold);font-weight:400;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@media(prefers-reduced-motion:reduce){.marquee-inner{animation:none;}}
+
+/* ── STATS ── */
+#stats{padding:80px 48px;border-bottom:1px solid var(--border2);}
+.stats-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);}
+.stat-cell{padding:32px 36px;border-right:1px solid var(--border2);text-align:center;}
+.stat-cell:last-child{border-right:none;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,5.5vw,76px);font-weight:300;color:var(--gold);line-height:1;margin-bottom:8px;}
+.stat-num sup{font-size:.42em;vertical-align:top;margin-top:10px;display:inline-block;}
+.stat-lbl{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:var(--muted);}
+
+/* ── ABOUT ── */
+#about{padding:140px 48px;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;}
+.eyebrow{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;gap:14px;}
+.eyebrow::before{content:'';width:32px;height:1px;background:var(--gold);}
+.sec-t{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.5vw,62px);font-weight:300;line-height:1.08;margin-bottom:24px;}
+.sec-b{font-size:14.5px;line-height:1.95;color:var(--muted);margin-bottom:36px;}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:44px;}
+.pill{padding:9px 20px;border:1px solid var(--border);font-size:11px;letter-spacing:2px;color:var(--muted);transition:all .3s;}
+.pill:hover{border-color:var(--gold);color:var(--gold);}
+.aimg-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;height:560px;}
+.aimg{overflow:hidden;background:var(--dark2);}
+.aimg:first-child{grid-row:span 2;}
+.aimg img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease;}
+.aimg:hover img{transform:scale(1.05);}
+
+/* ── BRANDS ── */
+#brands{background:var(--dark);padding:140px 0;overflow:hidden;}
+.sec-hdr{text-align:center;padding:0 48px;margin-bottom:72px;}
+.sec-hdr .eyebrow{justify-content:center;}
+.sec-hdr .eyebrow::before{display:none;}
+.sec-xl{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,7vw,88px);font-weight:300;line-height:1.0;}
+.brands-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border2);}
+.brand-c{padding:56px 40px;border-right:1px solid var(--border2);position:relative;overflow:hidden;transition:background .4s;display:block;color:var(--white);}
+.brand-c:last-child{border-right:none;}
+.brand-c::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-l));transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.23,1,.32,1);}
+.brand-c:hover::after{transform:scaleX(1);}
+.brand-c:hover{background:rgba(200,169,110,.04);}
+.bc-n{font-family:'Cormorant Garamond',serif;font-size:68px;font-weight:300;color:rgba(200,169,110,.08);line-height:1;margin-bottom:30px;transition:color .4s;}
+.brand-c:hover .bc-n{color:rgba(200,169,110,.22);}
+.bc-name{font-size:16px;font-weight:500;margin-bottom:5px;}
+.bc-en{font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--gold);letter-spacing:3px;font-style:italic;margin-bottom:20px;}
+.bc-desc{font-size:12.5px;line-height:1.8;color:var(--muted);margin-bottom:28px;}
+.bc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:28px;}
+.bc-tag{padding:4px 12px;border:1px solid var(--border);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.bc-lnk{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);}
+.bc-arr{transition:transform .3s;}
+.brand-c:hover .bc-arr{transform:translateX(5px);}
+
+/* ── PRODUCTS ── */
+#products{padding:140px 48px;}
+.prod-hdr{max-width:1280px;margin:0 auto 72px;display:flex;justify-content:space-between;align-items:flex-end;}
+.prod-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;}
+.prod-c{position:relative;aspect-ratio:2/3;overflow:hidden;cursor:pointer;display:block;color:var(--white);}
+.prod-bg{position:absolute;inset:0;transition:transform .9s cubic-bezier(.25,.46,.45,.94);will-change:transform;}
+.prod-c:hover .prod-bg{transform:scale(1.06);}
+.prod-grd{position:absolute;inset:0;background:linear-gradient(to top,rgba(7,7,7,.95) 0%,rgba(7,7,7,.15) 55%,transparent 100%);}
+.prod-ct{position:absolute;bottom:0;left:0;right:0;padding:32px 28px;transform:translateY(6px);transition:transform .4s;}
+.prod-c:hover .prod-ct{transform:translateY(0);}
+.prod-tag{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:7px;}
+.prod-name{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.8vw,34px);font-weight:300;margin-bottom:5px;}
+.prod-spec{font-size:11px;color:var(--muted);}
+.prod-ht{position:absolute;top:24px;right:24px;padding:7px 14px;background:rgba(7,7,7,.7);border:1px solid var(--border);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);opacity:0;transition:opacity .3s;}
+.prod-c:hover .prod-ht{opacity:1;}
+.bg-wood{background:linear-gradient(145deg,#221810,#3a2816,#52381f,#3a2816);}
+.bg-stone{background:linear-gradient(145deg,#1a1c1e,#27292c,#343639,#222426);}
+.bg-marble{background:linear-gradient(145deg,#18181c,#282830,#34343e,#1c1c22);}
+
+/* ── SPEC ── */
+#spec{border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);overflow:hidden;}
+.spec-in{max-width:1280px;margin:0 auto;padding:110px 48px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.spec-vis{display:flex;align-items:center;justify-content:center;}
+.spec-diagram{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;}
+.spec-tile{border:1px solid var(--gold);width:115px;height:190px;position:relative;background:linear-gradient(135deg,rgba(200,169,110,.04),rgba(200,169,110,.11));animation:tilePulse 4s ease-in-out infinite;}
+.spec-tile::before{content:'';position:absolute;inset:7px;border:1px solid rgba(200,169,110,.2);}
+.spec-tile-ct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;}
+@keyframes tilePulse{0%,100%{box-shadow:0 0 0 0 rgba(200,169,110,0);}50%{box-shadow:0 0 30px 8px rgba(200,169,110,.08);}}
+.spec-snum{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,2.5vw,32px);font-weight:300;color:var(--gold);}
+.spec-sunit{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);}
+.corner{position:absolute;width:16px;height:16px;}
+.corner.tl{top:14px;left:14px;border-top:1px solid var(--gold);border-left:1px solid var(--gold);}
+.corner.tr{top:14px;right:14px;border-top:1px solid var(--gold);border-right:1px solid var(--gold);}
+.corner.bl{bottom:14px;left:14px;border-bottom:1px solid var(--gold);border-left:1px solid var(--gold);}
+.corner.br{bottom:14px;right:14px;border-bottom:1px solid var(--gold);border-right:1px solid var(--gold);}
+.orbit{position:absolute;inset:-28px;border:1px dashed rgba(200,169,110,.13);border-radius:50%;animation:spin 20s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spec-badge{display:inline-block;padding:5px 14px;border:1px solid var(--gold);font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+.spec-big{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6.5vw,88px);font-weight:300;line-height:1;margin-bottom:14px;}
+.spec-big .x{color:var(--gold);}
+.spec-unit{font-size:12px;letter-spacing:6px;text-transform:uppercase;color:var(--muted);margin-bottom:22px;}
+.spec-body{font-size:14px;line-height:1.9;color:var(--muted);}
+.spec-cells{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:36px;}
+.spec-cell{padding:18px 22px;background:var(--dark2);}
+.spec-cl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.spec-cv{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;}
+
+/* ── NEWS ── */
+#news{padding:140px 48px;background:var(--dark);}
+.news-in{max-width:1280px;margin:0 auto;}
+.news-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px;}
+.news-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:3px;}
+.news-c{padding:40px 36px;background:var(--black);border:1px solid transparent;transition:border-color .3s,background .3s;display:block;color:var(--white);}
+.news-c.feat{grid-row:span 2;background:var(--dark2);display:flex;flex-direction:column;justify-content:flex-end;}
+.news-c:hover{border-color:var(--border);background:rgba(200,169,110,.04);}
+.news-date{font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:14px;}
+.news-t{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2vw,24px);font-weight:400;line-height:1.4;margin-bottom:12px;}
+.news-ex{font-size:12.5px;line-height:1.7;color:var(--muted);margin-bottom:24px;}
+.news-more{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px;transition:gap .3s;}
+.news-c:hover .news-more{gap:14px;}
+.feat-lbl{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);padding:5px 12px;border:1px solid var(--border);display:inline-block;margin-bottom:28px;}
+
+/* ── ESG ── */
+#esg{padding:140px 48px;text-align:center;border-top:1px solid var(--border2);position:relative;overflow:hidden;}
+.esg-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:560px;height:560px;background:radial-gradient(circle,rgba(200,169,110,.07) 0%,transparent 70%);pointer-events:none;}
+.esg-in{position:relative;z-index:1;}
+.esg-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,7vw,90px);font-weight:300;line-height:1.0;margin-bottom:28px;max-width:860px;margin-left:auto;margin-right:auto;}
+.esg-body{font-size:15px;line-height:1.9;color:var(--muted);max-width:540px;margin:0 auto 44px;}
+.esg-tags{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:44px;}
+.esg-tag{padding:9px 22px;border:1px solid var(--border);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
+
+/* ── CONTACT ── */
+#contact{padding:140px 48px;border-top:1px solid var(--border2);}
+.contact-in{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:start;}
+.contact-t{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.5vw,62px);font-weight:300;line-height:1.1;margin-bottom:48px;}
+.ci-list{display:flex;flex-direction:column;gap:24px;margin-bottom:44px;}
+.ci{display:flex;gap:18px;align-items:flex-start;}
+.ci-icon{width:40px;height:40px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;color:var(--gold);}
+.ci-body strong{display:block;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:4px;}
+.ci-body p{font-size:14px;line-height:1.6;color:var(--muted);}
+.cbtns{display:flex;gap:10px;flex-wrap:wrap;}
+.contact-map{background:var(--dark2);border:1px solid var(--border2);height:360px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted);}
+.map-lbl{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);}
+.map-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;animation:pulse 2.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,169,110,.4);}50%{box-shadow:0 0 0 10px rgba(200,169,110,0);}}
+
+/* ── FOOTER ── */
+footer{background:var(--dark);border-top:1px solid var(--border2);padding:72px 48px 44px;}
+.foot-in{max-width:1280px;margin:0 auto;}
+.foot-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid var(--border2);}
+.foot-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;margin-bottom:14px;}
+.foot-logo span{color:var(--gold);}
+.foot-tag{font-size:12.5px;line-height:1.8;color:var(--muted);max-width:240px;margin-bottom:24px;}
+.foot-soc{display:flex;gap:8px;}
+.foot-soc a{width:34px;height:34px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);transition:all .3s;}
+.foot-soc a:hover{border-color:var(--gold);color:var(--gold);}
+.foot-ct{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.foot-lks{display:flex;flex-direction:column;gap:11px;}
+.foot-lks a{font-size:12.5px;color:var(--muted);transition:color .3s;}
+.foot-lks a:hover{color:var(--gold);}
+.foot-bot{padding-top:32px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
+.foot-copy{font-size:11px;color:rgba(242,240,235,.25);}
+.foot-leg{display:flex;gap:20px;}
+.foot-leg a{font-size:11px;color:rgba(242,240,235,.25);transition:color .3s;}
+.foot-leg a:hover{color:var(--gold);}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .85s ease,transform .85s ease;}
+.rv.on{opacity:1;transform:translateY(0);}
+.rv.d1{transition-delay:.1s;}.rv.d2{transition-delay:.2s;}.rv.d3{transition-delay:.3s;}.rv.d4{transition-delay:.4s;}.rv.d5{transition-delay:.5s;}
+
+/* ── KEYFRAMES ── */
+@keyframes au{to{opacity:1;transform:translateY(0);}}
+@keyframes fi{to{opacity:1;}}
+@keyframes sl{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* ── RESPONSIVE ── */
+@media(min-width:1024px){
+  .nav-btn{display:inline-block;}
+  .hamburger{display:none;}
+}
+@media(max-width:1023px){
+  .nav-links{display:none;}
+  #about{grid-template-columns:1fr;gap:52px;padding:100px 32px;}
+  .brands-grid{grid-template-columns:repeat(2,1fr);}
+  .prod-grid{grid-template-columns:repeat(2,1fr);}
+  .news-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .news-c.feat{grid-row:auto;grid-column:span 2;}
+  .contact-in{grid-template-columns:1fr;gap:52px;padding:100px 32px;}
+  .spec-in{grid-template-columns:1fr;padding:80px 32px;}
+  .foot-top{grid-template-columns:1fr 1fr;gap:36px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .stat-cell:nth-child(2){border-right:none;}
+  .stat-cell:nth-child(3){border-right:1px solid var(--border2);}
+  .stat-cell:nth-child(1),.stat-cell:nth-child(2){border-bottom:1px solid var(--border2);}
+  #stats,#news,#esg,#products,#brands{padding:100px 32px;}
+}
+@media(max-width:639px){
+  nav{padding:18px 20px;}
+  nav.stuck{padding:13px 20px;}
+  .brands-grid,.prod-grid{grid-template-columns:1fr;}
+  .news-grid{grid-template-columns:1fr;}
+  .news-c.feat{grid-column:auto;}
+  .foot-top{grid-template-columns:1fr;}
+  footer{padding:52px 20px 32px;}
+  #stats,#news,#esg,#products,#brands,#about,#contact,#spec{padding:80px 20px;}
+  .prod-hdr,.news-hdr{flex-direction:column;gap:20px;align-items:flex-start;}
+  .hero-scroll{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  .hf-gradient,.hf-orb1,.hf-orb2,.hf-ray,.marquee-inner,.spec-tile,.orbit{animation:none!important;}
+  .rv{transition:none!important;opacity:1!important;transform:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR (desktop) -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">昇<span>元</span>窯業</div>
+  <div class="ld-bar"><div class="ld-fill" id="ld-fill"></div></div>
+  <div class="ld-pct" id="ld-pct">0%</div>
+</div>
+
+<!-- MOBILE NAV -->
+<div id="mobile-nav">
+  <button class="close-btn" id="close-nav" aria-label="關閉選單">✕</button>
+  <a href="#about">關於我們</a>
+  <a href="#brands">旗下品牌</a>
+  <a href="#products">產品系列</a>
+  <a href="#news">最新消息</a>
+  <a href="#esg">ESG永續</a>
+  <a href="#contact">聯絡我們</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">昇<span>元</span>窯業<small>SHENG YUAN CERAMICS</small></a>
+  <ul class="nav-links">
+    <li><a href="#about">關於我們</a></li>
+    <li><a href="#brands">旗下品牌</a></li>
+    <li><a href="#products">產品系列</a></li>
+    <li><a href="#news">最新消息</a></li>
+    <li><a href="#esg">ESG</a></li>
+    <li><a href="#contact">聯絡我們</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="https://www.shengyuan-ceramics.com.tw/search" target="_blank" class="nav-btn">設計師選磚</a>
+    <div class="hamburger" id="ham-btn" role="button" aria-label="開啟選單">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <!-- Layer 1: CSS animated fallback (always visible) -->
+  <div class="hf-base"></div>
+  <div class="hf-gradient"></div>
+  <div class="hf-orb hf-orb1"></div>
+  <div class="hf-orb hf-orb2"></div>
+  <div class="hf-rays">
+    <div class="hf-ray"></div><div class="hf-ray"></div>
+    <div class="hf-ray"></div><div class="hf-ray"></div>
+  </div>
+
+  <!-- Layer 2: Video -->
+  <video id="hero-video"
+  autoplay
+  muted
+  loop
+  playsinline
+  preload="auto"
+  poster="fallback.jpg">
+
+  <source src="./bear.mp4" type="video/mp4">
+
+</video>
+
+  <!-- Layer 3: Canvas particles -->
+  <canvas id="pcanvas"></canvas>
+
+  <!-- Layer 4: Overlays -->
+  <div class="hero-vignette"></div>
+  <div class="hero-grad"></div>
+
+  <!-- Layer 5: Content -->
+  <div class="hero-content">
+    <p class="hero-tag">Taiwan · MIT Premium · Est. 1980s</p>
+    <h1 class="hero-h1">
+      <em>昇元</em>窯業
+      <span class="sub">Sheng Yuan Ceramics</span>
+    </h1>
+    <p class="hero-desc">同步歐洲頂尖技術 · 磁磚最大尺寸 80×180 cm</p>
+    <div class="hero-btns">
+      <a href="#brands" class="btn-g">探索品牌</a>
+      <a href="#products" class="btn-o">產品系列</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-inner">
+    <span><b>昇鈨磁磚</b> · 木紋系列</span>
+    <span><b>皮爾卡登</b> · 石紋系列</span>
+    <span><b>新元石</b> · 大理石紋</span>
+    <span><b>金元石</b> · 連紋大理石</span>
+    <span>最大尺寸 <b>80×180 cm</b></span>
+    <span><b>台灣精品獎</b> 2022</span>
+    <span><b>ESG 永續</b> · 淨零建築</span>
+    <span><b>昇鈨磁磚</b> · 木紋系列</span>
+    <span><b>皮爾卡登</b> · 石紋系列</span>
+    <span><b>新元石</b> · 大理石紋</span>
+    <span><b>金元石</b> · 連紋大理石</span>
+    <span>最大尺寸 <b>80×180 cm</b></span>
+    <span><b>台灣精品獎</b> 2022</span>
+    <span><b>ESG 永續</b> · 淨零建築</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid rv">
+    <div class="stat-cell rv d1"><div class="stat-num">4<sup>+</sup></div><div class="stat-lbl">旗下品牌</div></div>
+    <div class="stat-cell rv d2"><div class="stat-num">80<sup>×180</sup></div><div class="stat-lbl">最大磁磚尺寸 cm</div></div>
+    <div class="stat-cell rv d3"><div class="stat-num">100<sup>%</sup></div><div class="stat-lbl">台灣製造 MIT</div></div>
+    <div class="stat-cell rv d4"><div class="stat-num">35<sup>+</sup></div><div class="stat-lbl">台北建材展參與屆次</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section><div id="about">
+  <div>
+    <p class="eyebrow rv">關於昇元窯業</p>
+    <h2 class="sec-t rv d1">自我超越<br>口碑豐收</h2>
+    <p class="sec-b rv d2">昇元窯業股份有限公司深耕台灣磁磚產業多年，同步全球最頂尖製磚技術，以多元創意演繹瓷磚的質感與風貌。旗下昇鈨、皮爾卡登、新元石、金元石四大品牌，涵蓋木紋、石紋、大理石紋等多樣系列。</p>
+    <p class="sec-b rv d3">研發更貼近生活、適合每個世代的人性空間。首創中板磁磚新規格，磁磚最大尺寸達 80×180 cm，榮獲 2022 台灣精品獎肯定。</p>
+    <div class="pills rv d4">
+      <span class="pill">設備技術</span><span class="pill">品質承諾</span>
+      <span class="pill">MIT驕傲</span><span class="pill">ESG永續</span><span class="pill">連紋磁磚</span>
+    </div>
+    <a href="https://www.shengyuan-ceramics.com.tw/about" target="_blank" class="btn-o rv d5">深入了解 →</a>
+  </div>
+  <div class="aimg-grid rv d2">
+    <div class="aimg"><img src="https://www.shengyuan-ceramics.com.tw/theme/v1/images/about-1_432_636.jpg" alt="昇元窯業簡介" loading="lazy"></div>
+    <div class="aimg"><img src="https://www.shengyuan-ceramics.com.tw/theme/v1/images/about-2_432_636.jpg" alt="設備技術" loading="lazy"></div>
+    <div class="aimg"><img src="https://www.shengyuan-ceramics.com.tw/theme/v1/images/about-3_432_636.jpg" alt="品質承諾" loading="lazy"></div>
+  </div>
+</div></section>
+
+<!-- BRANDS -->
+<section id="brands">
+  <div class="sec-hdr rv">
+    <p class="eyebrow">旗下品牌</p>
+    <h2 class="sec-xl">Four <em style="color:var(--gold);font-style:italic">Iconic</em> Brands</h2>
+  </div>
+  <div class="brands-grid">
+    <a href="https://www.shengyuan-ceramics.com.tw/information/tile/introduction" target="_blank" class="brand-c rv d1">
+      <div class="bc-n">01</div><div class="bc-name">昇鈨磁磚</div><div class="bc-en">Sheng Ti Ceramics</div>
+      <p class="bc-desc">源於石材、更勝石材。以精湛工藝呈現自然紋理之美，為空間帶來無與倫比的質感體驗。</p>
+      <div class="bc-tags"><span class="bc-tag">木紋</span><span class="bc-tag">石紋</span><span class="bc-tag">大理石紋</span></div>
+      <span class="bc-lnk">探索品牌 <span class="bc-arr">→</span></span>
+    </a>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/pierrecardin/introduction" target="_blank" class="brand-c rv d2">
+      <div class="bc-n">02</div><div class="bc-name">皮爾卡登磁磚</div><div class="bc-en">Pierre Cardin Tile</div>
+      <p class="bc-desc">結合法國時尚精神，將設計美學融入居家空間，展現獨特的歐式品味與精緻工藝。</p>
+      <div class="bc-tags"><span class="bc-tag">木紋</span><span class="bc-tag">石紋</span><span class="bc-tag">大理石紋</span></div>
+      <span class="bc-lnk">探索品牌 <span class="bc-arr">→</span></span>
+    </a>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/newyuan/introduction" target="_blank" class="brand-c rv d3">
+      <div class="bc-n">03</div><div class="bc-name">新元石磁磚</div><div class="bc-en">New Yuan Shi Tile</div>
+      <p class="bc-desc">以自然石材為靈感，重現地球億萬年積累的紋理美學，為現代空間注入大地的沉穩氣息。</p>
+      <div class="bc-tags"><span class="bc-tag">木紋</span><span class="bc-tag">石紋</span><span class="bc-tag">大理石紋</span></div>
+      <span class="bc-lnk">探索品牌 <span class="bc-arr">→</span></span>
+    </a>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/jingyuan/introduction" target="_blank" class="brand-c rv d4">
+      <div class="bc-n">04</div><div class="bc-name">金元石磁磚</div><div class="bc-en">Jin Yuan Shi Tile</div>
+      <p class="bc-desc">奢華金屬質感與精緻石材紋理相融，打造高端奢華的空間視覺，彰顯主人的品味地位。</p>
+      <div class="bc-tags"><span class="bc-tag">木紋</span><span class="bc-tag">石紋</span><span class="bc-tag">大理石紋</span></div>
+      <span class="bc-lnk">探索品牌 <span class="bc-arr">→</span></span>
+    </a>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="prod-hdr rv">
+    <div><p class="eyebrow">產品系列</p><h2 class="sec-t">三大紋理系列</h2></div>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series" target="_blank" class="btn-o">查看全系列 →</a>
+  </div>
+  <div class="prod-grid">
+    <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/wood" target="_blank" class="prod-c rv d1">
+      <div class="prod-bg bg-wood"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.1" xmlns="http://www.w3.org/2000/svg"><filter id="n1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n1)"/></svg>
+      <div class="prod-grd"></div><div class="prod-ht">查看系列</div>
+      <div class="prod-ct"><p class="prod-tag">Wood Grain · 自然木韻</p><h3 class="prod-name">木紋系列</h3><p class="prod-spec">最大尺寸 80×180 cm</p></div>
+    </a>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/stone" target="_blank" class="prod-c rv d2">
+      <div class="prod-bg bg-stone"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.13" xmlns="http://www.w3.org/2000/svg"><filter id="n2"><feTurbulence type="turbulence" baseFrequency=".6" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n2)"/></svg>
+      <div class="prod-grd"></div><div class="prod-ht">查看系列</div>
+      <div class="prod-ct"><p class="prod-tag">Stone · 大地石感</p><h3 class="prod-name">石紋系列</h3><p class="prod-spec">最大尺寸 80×180 cm</p></div>
+    </a>
+    <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/marble" target="_blank" class="prod-c rv d3">
+      <div class="prod-bg bg-marble"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.18" xmlns="http://www.w3.org/2000/svg"><filter id="n3"><feTurbulence type="fractalNoise" baseFrequency=".35 .65" numOctaves="5" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n3)"/><line x1="8%" y1="28%" x2="58%" y2="82%" stroke="rgba(200,169,110,.3)" stroke-width=".5"/><line x1="28%" y1="8%" x2="92%" y2="62%" stroke="rgba(200,169,110,.2)" stroke-width=".3"/></svg>
+      <div class="prod-grd"></div><div class="prod-ht">查看系列</div>
+      <div class="prod-ct"><p class="prod-tag">Marble · 奢華礦石</p><h3 class="prod-name">大理石紋系列</h3><p class="prod-spec">連紋技術 · 最大尺寸 80×180 cm</p></div>
+    </a>
+  </div>
+</section>
+
+<!-- SPEC -->
+<section id="spec">
+  <div class="spec-in">
+    <div class="spec-vis rv">
+      <div class="spec-diagram">
+        <div class="spec-tile">
+          <div class="spec-tile-ct">
+            <div class="spec-snum">80×180</div>
+            <div class="spec-sunit">cm</div>
+          </div>
+        </div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="orbit"></div>
+      </div>
+    </div>
+    <div class="rv d2">
+      <span class="spec-badge">最大規格 Maximum Size</span>
+      <div class="spec-big">80 <span class="x">×</span> 180</div>
+      <div class="spec-unit">Centimeters</div>
+      <p class="spec-body">昇元窯業首創中板磁磚新規格，磁磚最大尺寸達 80×180 cm，引領台灣建材進入大板時代。斷紋有解，連紋磁磚技術突破傳統限制。</p>
+      <div class="spec-cells">
+        <div class="spec-cell"><div class="spec-cl">寬度</div><div class="spec-cv">80 cm</div></div>
+        <div class="spec-cell"><div class="spec-cl">長度</div><div class="spec-cv">180 cm</div></div>
+        <div class="spec-cell"><div class="spec-cl">技術特色</div><div class="spec-cv" style="font-size:16px">連紋技術</div></div>
+        <div class="spec-cell"><div class="spec-cl">認證</div><div class="spec-cv" style="font-size:16px">台灣精品獎</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="news-in">
+    <div class="news-hdr rv">
+      <div><p class="eyebrow">最新消息</p><h2 class="sec-t">Latest News</h2></div>
+      <a href="https://www.shengyuan-ceramics.com.tw/news" target="_blank" class="btn-o">所有消息 →</a>
+    </div>
+    <div class="news-grid rv d1">
+      <a href="https://www.shengyuan-ceramics.com.tw/news/昇元窯業參與2025「台北國際建築建材暨產品展」-62.html" target="_blank" class="news-c feat">
+        <span class="feat-lbl">最新 Featured</span>
+        <div>
+          <p class="news-date">Jan 01 · 2026</p>
+          <h3 class="news-t">昇元窯業參與2025「台北國際建築建材暨產品展」</h3>
+          <p class="news-ex">首創中板磁磚新規格引注目，ESG永續產品開啟空間新篇章，展示最新 80×180 cm 大板磁磚技術。</p>
+          <span class="news-more">了解更多 →</span>
+        </div>
+      </a>
+      <a href="https://www.shengyuan-ceramics.com.tw/news/昇元窯業回饋鄉里，贈車鶯歌區公所，共創美好家園。-61.html" target="_blank" class="news-c rv d2">
+        <p class="news-date">Sep 10 · 2024</p>
+        <h3 class="news-t">昇元窯業回饋鄉里，贈車鶯歌區公所</h3>
+        <p class="news-ex">共創美好家園，促進社區發展的重要力量。</p>
+        <span class="news-more">了解更多 →</span>
+      </a>
+      <a href="https://www.shengyuan-ceramics.com.tw/news/昇元窯業參與2023「第35屆台北國際建築建材暨產品展」-60.html" target="_blank" class="news-c rv d3">
+        <p class="news-date">Dec 01 · 2023</p>
+        <h3 class="news-t">參與2023台北國際建築建材展</h3>
+        <p class="news-ex">第35屆台北國際建築建材暨產品展。</p>
+        <span class="news-more">了解更多 →</span>
+      </a>
+      <a href="https://www.shengyuan-ceramics.com.tw/news/榮獲台灣精品獎肯定的連紋磁磚！昇元窯業凝聚設計新焦-55.html" target="_blank" class="news-c rv d4">
+        <p class="news-date">Nov 23 · 2021</p>
+        <h3 class="news-t">榮獲台灣精品獎！連紋磁磚</h3>
+        <p class="news-ex">昇元窯業凝聚設計新焦點。</p>
+        <span class="news-more">了解更多 →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ESG -->
+<section id="esg">
+  <div class="esg-glow"></div>
+  <div class="esg-in">
+    <p class="eyebrow rv" style="justify-content:center">ESG 永續報告書</p>
+    <h2 class="esg-title rv d1">磚注永續<br>美學共生</h2>
+    <p class="esg-body rv d2">淨零建築，始於足下。昇元窯業致力於永續發展，以負責任的製造方式，為下一代保留更美好的地球環境。</p>
+    <div class="esg-tags rv d3">
+      <span class="esg-tag">淨零排放</span><span class="esg-tag">綠色製造</span>
+      <span class="esg-tag">社會責任</span><span class="esg-tag">永續建築</span>
+    </div>
+    <a href="https://www.shengyuan-ceramics.com.tw/esg" target="_blank" class="btn-g rv d4">閱讀 ESG 報告書</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-in">
+    <div>
+      <p class="eyebrow rv">聯絡我們</p>
+      <h2 class="contact-t rv d1">讓我們一起<br>打造美好空間</h2>
+      <div class="ci-list rv d2">
+        <div class="ci"><div class="ci-icon">📍</div><div class="ci-body"><strong>地址</strong><p>桃園市觀音區廣興里廣興一路137號</p></div></div>
+        <div class="ci"><div class="ci-icon">📞</div><div class="ci-body"><strong>電話</strong><p>(03) 473-4017</p></div></div>
+        <div class="ci"><div class="ci-icon">📠</div><div class="ci-body"><strong>傳真</strong><p>(03) 473-2586</p></div></div>
+        <div class="ci"><div class="ci-icon">✉️</div><div class="ci-body"><strong>Email</strong><p>jing.yuean@msa.hinet.net</p></div></div>
+      </div>
+      <div class="cbtns rv d3">
+        <a href="https://www.shengyuan-ceramics.com.tw/contact" target="_blank" class="btn-g">傳送訊息</a>
+        <a href="https://www.shengyuan-ceramics.com.tw/sales/tile" target="_blank" class="btn-o">銷售據點</a>
+      </div>
+    </div>
+    <div class="contact-map rv d2">
+      <div class="map-dot"></div>
+      <p class="map-lbl">桃園市觀音區</p>
+      <p style="font-size:12px;color:var(--muted);text-align:center;padding:0 28px">廣興里廣興一路137號<br>台灣製造 MIT</p>
+      <a href="https://maps.google.com/?q=桃園市觀音區廣興里廣興一路137號" target="_blank" class="btn-o" style="margin-top:20px">Google Maps →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-in">
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo">昇<span>元</span>窯業</div>
+        <p class="foot-tag">同步歐洲頂尖製磚技術，以多元創意演繹瓷磚的質感與風貌。MIT驕傲，台灣精品。</p>
+        <div class="foot-soc">
+          <a href="https://www.shengyuan-ceramics.com.tw" target="_blank">🌐</a>
+          <a href="mailto:jing.yuean@msa.hinet.net">✉</a>
+          <a href="tel:0347734017">📞</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-ct">旗下品牌</div>
+        <div class="foot-lks">
+          <a href="https://www.shengyuan-ceramics.com.tw/information/tile/introduction" target="_blank">昇鈨磁磚</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/information/pierrecardin/introduction" target="_blank">皮爾卡登磁磚</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/information/newyuan/introduction" target="_blank">新元石磁磚</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/information/jingyuan/introduction" target="_blank">金元石磁磚</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-ct">產品系列</div>
+        <div class="foot-lks">
+          <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/wood" target="_blank">木紋系列</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/stone" target="_blank">石紋系列</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/information/tile/series/marble" target="_blank">大理石紋</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/bestsellers" target="_blank">暢銷品專區</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/search" target="_blank">設計師選磚</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-ct">服務資源</div>
+        <div class="foot-lks">
+          <a href="https://www.shengyuan-ceramics.com.tw/download" target="_blank">型錄下載</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/case" target="_blank">實績案例</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/applications" target="_blank">空間應用</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/encyclopedia" target="_blank">磁磚小百科</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-ct">企業資訊</div>
+        <div class="foot-lks">
+          <a href="https://www.shengyuan-ceramics.com.tw/about" target="_blank">關於我們</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/esg" target="_blank">ESG 永續</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/contact" target="_blank">聯絡我們</a>
+          <a href="https://www.shengyuan-ceramics.com.tw/privacy-policy" target="_blank">隱私政策</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span class="foot-copy">© 2020–2026 昇元窯業股份有限公司 · Sheng Yuan Ceramics Co., Ltd.</span>
+      <div class="foot-leg">
+        <a href="https://www.shengyuan-ceramics.com.tw/privacy-policy" target="_blank">隱私政策</a>
+        <a href="https://www.shengyuan-ceramics.com.tw/sitemap" target="_blank">網站地圖</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ── 1. DEVICE DETECTION ── */
+var UA = navigator.userAgent;
+var isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(UA) || window.innerWidth < 768;
+var isLineApp = UA.indexOf('Line/') > -1 || UA.indexOf('LIFF') > -1;
+var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── 2. DESKTOP CURSOR ── */
+if (!isMobile) {
+  document.body.classList.add('desktop');
+  var cur = document.getElementById('cur');
+  var ring = document.getElementById('cur-ring');
+  var mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', function(e){ mx = e.clientX; my = e.clientY; cur.style.left = mx+'px'; cur.style.top = my+'px'; });
+  (function tickR(){
+    rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(tickR);
+  })();
+  document.querySelectorAll('a,button,.brand-c,.prod-c,.news-c').forEach(function(el){
+    el.addEventListener('mouseenter', function(){ cur.style.width='12px'; cur.style.height='12px'; ring.style.width='48px'; ring.style.height='48px'; });
+    el.addEventListener('mouseleave', function(){ cur.style.width='6px'; cur.style.height='6px'; ring.style.width='30px'; ring.style.height='30px'; });
+  });
+}
+
+/* ── 3. FIX MOBILE VIEWPORT HEIGHT (100vh bug) ── */
+function setVH(){
+  var vh = window.innerHeight * 0.01;
+  document.documentElement.style.setProperty('--vh', vh+'px');
+}
+setVH();
+window.addEventListener('resize', setVH, {passive: true});
+window.addEventListener('orientationchange', function(){ setTimeout(setVH, 200); }, {passive: true});
+
+/* ── 4. LOADER ── */
+var fill = document.getElementById('ld-fill');
+var pctEl = document.getElementById('ld-pct');
+var loader = document.getElementById('loader');
+var p = 0;
+var iv = setInterval(function(){
+  p += Math.random()*16 + 5;
+  if (p >= 100) { p = 100; clearInterval(iv); setTimeout(function(){ loader.classList.add('out'); }, 350); }
+  fill.style.width = p + '%';
+  pctEl.textContent = Math.floor(p) + '%';
+}, 70);
+
+/* ── 5. NAV ── */
+var navbar = document.getElementById('navbar');
+window.addEventListener('scroll', function(){ navbar.classList.toggle('stuck', window.scrollY > 50); }, {passive: true});
+
+/* ── 6. MOBILE MENU ── */
+var mobileNav = document.getElementById('mobile-nav');
+document.getElementById('ham-btn').addEventListener('click', function(){ mobileNav.classList.add('open'); });
+document.getElementById('close-nav').addEventListener('click', function(){ mobileNav.classList.remove('open'); });
+mobileNav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ mobileNav.classList.remove('open'); }); });
+
+/* ── 7. REVEAL ON SCROLL ── */
+if (!prefersReduced) {
+  var revObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('on'); revObs.unobserve(e.target); } });
+  }, {threshold: 0.1, rootMargin: '0px 0px -48px 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){ revObs.observe(el); });
+} else {
+  document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('on'); });
+}
+
+/* ── 8. VIDEO — show only if it actually plays ── */
+(function(){
+  var video = document.getElementById('hero-video');
+  if (!video) return;
+  var showed = false;
+  var timeout = setTimeout(function(){
+    if (!showed) { video.style.display = 'none'; }
+  }, 4000);
+
+  function showVideo(){
+    if (showed) return;
+    showed = true;
+    clearTimeout(timeout);
+    video.style.visibility = 'visible';
+    video.style.opacity = '0.48';
+  }
+
+  video.addEventListener('canplay', showVideo);
+  video.addEventListener('playing', showVideo);
+
+  var promise = video.play();
+  if (promise && promise.catch) {
+    promise.catch(function(){
+      // Autoplay blocked — hide video, CSS fallback handles it
+      video.style.display = 'none';
+    });
+  }
+
+  // On first touch, retry play (some browsers need user gesture)
+  document.addEventListener('touchstart', function(){
+    if (!showed && video.style.display !== 'none') {
+      video.play().catch(function(){});
+    }
+  }, {once: true, passive: true});
+})();
+
+/* ── 9. PARTICLES ──
+   Strategy: 2D starts IMMEDIATELY (always works, even on LINE).
+   Three.js loads async — if WebGL succeeds, it takes over.
+   If Three.js fails or WebGL is blocked, 2D keeps running. */
+var canvas = document.getElementById('pcanvas');
+var PX_RATIO = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+var using3D = false;
+
+/* ── 2D particle engine (guaranteed to work everywhere) ── */
+function init2DParticles(){
+  if (prefersReduced) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var W = 0, H = 0;
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize, {passive:true});
+
+  var COUNT = isMobile ? 650 : 2000;
+  var pts = [];
+  for (var i = 0; i < COUNT; i++){
+    pts.push({
+      x:    Math.random() * window.innerWidth,
+      y:    Math.random() * window.innerHeight,
+      vx:   (Math.random()-0.5)*0.26,
+      vy:   (Math.random()-0.5)*0.20,
+      r:    Math.random()*1.35 + 0.28,
+      a:    Math.random()*0.6 + 0.12,
+      wave: Math.random()*Math.PI*2,
+      ws:   0.007 + Math.random()*0.016,
+      gold: Math.random() < 0.62
+    });
+  }
+
+  var pmx = window.innerWidth/2, pmy = window.innerHeight/2;
+  document.addEventListener('mousemove',  function(e){ pmx=e.clientX; pmy=e.clientY; }, {passive:true});
+  document.addEventListener('touchmove',  function(e){ if(e.touches.length){ pmx=e.touches[0].clientX; pmy=e.touches[0].clientY; } }, {passive:true});
+
+  var lastTs = 0;
+  var budget = isMobile ? 42 : 16; // ~24fps mobile, ~60fps desktop
+
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if (using3D) return; // 3D took over — stop drawing but keep loop alive for resize
+    if (ts - lastTs < budget) return;
+    lastTs = ts;
+    ctx.clearRect(0, 0, W, H);
+
+    for (var j = 0; j < pts.length; j++){
+      var p = pts[j];
+      p.wave += p.ws;
+      p.x += p.vx + Math.sin(p.wave)*0.13;
+      p.y += p.vy + Math.cos(p.wave*0.73)*0.09;
+
+      var dx = p.x-pmx, dy = p.y-pmy, dist = Math.sqrt(dx*dx+dy*dy);
+      if (dist < 85 && dist > 0){ var f=(85-dist)/85; p.x+=dx/dist*f*0.85; p.y+=dy/dist*f*0.85; }
+
+      if (p.x < -4) p.x=W+4; else if(p.x>W+4) p.x=-4;
+      if (p.y < -4) p.y=H+4; else if(p.y>H+4) p.y=-4;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fillStyle = p.gold ? 'rgba(200,169,110,'+p.a+')' : 'rgba(242,240,235,'+(p.a*0.75)+')';
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ── Three.js upgrade (best-effort, safe on failure) ── */
+function tryUpgradeTo3D(){
+  try {
+    if (!window.THREE || prefersReduced) return;
+    var THREE = window.THREE;
+
+    // Test WebGL availability before committing
+    var testCanvas = document.createElement('canvas');
+    var testCtx = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+    if (!testCtx) return; // WebGL not available (LINE WebView on some Android)
+
+    var N = isMobile ? 900 : 3500;
+    var renderer = new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:false, powerPreference:'low-power'});
+    renderer.setPixelRatio(PX_RATIO);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(62, window.innerWidth/window.innerHeight, 0.1, 100);
+    camera.position.z = 4;
+
+    var pos=new Float32Array(N*3), col=new Float32Array(N*3), spd=new Float32Array(N), off=new Float32Array(N);
+    for (var i=0; i<N; i++){
+      pos[i*3]=(Math.random()-0.5)*16; pos[i*3+1]=(Math.random()-0.5)*9; pos[i*3+2]=(Math.random()-0.5)*7;
+      spd[i]=0.3+Math.random()*0.7; off[i]=Math.random()*Math.PI*2;
+      if(Math.random()<0.62){col[i*3]=0.784;col[i*3+1]=0.663;col[i*3+2]=0.431;}
+      else{col[i*3]=0.95;col[i*3+1]=0.94;col[i*3+2]=0.92;}
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geo.setAttribute('color',   new THREE.BufferAttribute(col,3));
+    var mat=new THREE.PointsMaterial({size:isMobile?0.033:0.026,vertexColors:true,transparent:true,opacity:0.72,blending:THREE.AdditiveBlending,depthWrite:false});
+    var pts3=new THREE.Points(geo,mat);
+    scene.add(pts3);
+
+    var tmx=0,tmy=0,t=0,last3=0,b3=isMobile?42:16;
+    document.addEventListener('mousemove', function(e){tmx=(e.clientX/window.innerWidth-0.5)*2;tmy=-(e.clientY/window.innerHeight-0.5)*2;},{passive:true});
+    document.addEventListener('touchmove', function(e){if(e.touches.length){tmx=(e.touches[0].clientX/window.innerWidth-0.5)*2;tmy=-(e.touches[0].clientY/window.innerHeight-0.5)*2;}},{passive:true});
+
+    using3D = true; // signal 2D loop to stop drawing
+
+    function a3(ts){
+      requestAnimationFrame(a3);
+      if(ts-last3<b3)return; last3=ts; t+=0.005;
+      var pa=geo.attributes.position.array;
+      for(var i=0;i<N;i++){pa[i*3+1]+=Math.sin(t*spd[i]+off[i])*0.0014;pa[i*3]+=Math.cos(t*spd[i]*.7+off[i])*.0009;}
+      geo.attributes.position.needsUpdate=true;
+      pts3.rotation.y=t*.045+tmx*.09; pts3.rotation.x=t*.022+tmy*.055;
+      camera.position.x+=(tmx*.35-camera.position.x)*.025;
+      camera.position.y+=(tmy*.2 -camera.position.y)*.025;
+      renderer.render(scene,camera);
+    }
+    requestAnimationFrame(a3);
+
+    window.addEventListener('resize',function(){
+      camera.aspect=window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+    },{passive:true});
+
+  } catch(e) {
+    // WebGL failed — 2D is already running, nothing to do
+    using3D = false;
+  }
+}
+
+// ① Start 2D immediately — visible on first frame, works on ALL browsers/WebViews
+init2DParticles();
+
+// ② Async-load Three.js — upgrade to 3D if WebGL is available
+var s = document.createElement('script');
+s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+s.onload  = function(){ tryUpgradeTo3D(); };
+s.onerror = function(){ /* 2D already running */ };
+document.head.appendChild(s);
+
+})();
+</script>
+</body>
+</html>
